@@ -1,0 +1,280 @@
+"""
+Export utilities for generating PDF and CSV files from interview questions
+"""
+
+import pandas as pd
+from reportlab.lib.pagesizes import letter, A4
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.lib import colors
+from io import BytesIO
+from typing import List, Dict, Any
+import streamlit as st
+
+
+class ExportManager:
+    def __init__(self):
+        """Initialize the export manager"""
+        self.styles = getSampleStyleSheet()
+        self.setup_custom_styles()
+    
+    def setup_custom_styles(self):
+        """Setup custom styles for PDF export"""
+        self.styles.add(ParagraphStyle(
+            name='CustomTitle',
+            parent=self.styles['Heading1'],
+            fontSize=16,
+            spaceAfter=12,
+            textColor=colors.darkblue
+        ))
+        
+        self.styles.add(ParagraphStyle(
+            name='CustomSubTitle',
+            parent=self.styles['Heading2'],
+            fontSize=14,
+            spaceAfter=8,
+            textColor=colors.darkgreen
+        ))
+        
+        self.styles.add(ParagraphStyle(
+            name='QuestionStyle',
+            parent=self.styles['Normal'],
+            fontSize=11,
+            spaceAfter=6,
+            leftIndent=20
+        ))
+
+
+def export_to_csv(questions: List[Dict], filename: str = "interview_questions.csv") -> BytesIO:
+    """Export questions to CSV format"""
+    if not questions:
+        return BytesIO()
+    
+    # Prepare data for CSV
+    data = []
+    for q in questions:
+        data.append({
+            'ID': q.get('id', ''),
+            'Question': q.get('question', ''),
+            'Type': q.get('type', ''),
+            'Difficulty': q.get('difficulty', ''),
+            'Domain': q.get('domain', ''),
+            'Keyword': q.get('keyword', ''),
+            'Scenario': q.get('scenario', '')
+        })
+    
+    # Create DataFrame
+    df = pd.DataFrame(data)
+    
+    # Convert to CSV
+    csv_buffer = BytesIO()
+    df.to_csv(csv_buffer, index=False, encoding='utf-8')
+    csv_buffer.seek(0)
+    
+    return csv_buffer
+
+
+def export_to_pdf(questions: List[Dict], filename: str = "interview_questions.pdf", 
+                 template_info: Dict = None) -> BytesIO:
+    """Export questions to PDF format"""
+    if not questions:
+        return BytesIO()
+    
+    exporter = ExportManager()
+    buffer = BytesIO()
+    
+    # Create PDF document
+    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    story = []
+    
+    # Add title
+    if template_info:
+        title_text = f"Interview Questions: {template_info.get('title', 'Generated Questions')}"
+        story.append(Paragraph(title_text, exporter.styles['CustomTitle']))
+        story.append(Spacer(1, 12))
+        
+        # Add metadata
+        metadata = template_info.get('metadata', {})
+        if metadata:
+            story.append(Paragraph(f"<b>Domain:</b> {metadata.get('domain', 'N/A')}", exporter.styles['Normal']))
+            story.append(Paragraph(f"<b>Difficulty:</b> {metadata.get('difficulty', 'N/A')}", exporter.styles['Normal']))
+            story.append(Paragraph(f"<b>Generated:</b> {metadata.get('generated_at', 'N/A')}", exporter.styles['Normal']))
+            story.append(Spacer(1, 12))
+    
+    # Group questions by type
+    grouped_questions = {}
+    for q in questions:
+        q_type = q.get('type', 'General')
+        if q_type not in grouped_questions:
+            grouped_questions[q_type] = []
+        grouped_questions[q_type].append(q)
+    
+    # Add questions by category
+    for category, cat_questions in grouped_questions.items():
+        story.append(Paragraph(f"<b>{category} Questions</b>", exporter.styles['CustomSubTitle']))
+        story.append(Spacer(1, 6))
+        
+        for i, q in enumerate(cat_questions, 1):
+            # Question number and text
+            question_text = f"<b>{i}.</b> {q.get('question', '')}"
+            story.append(Paragraph(question_text, exporter.styles['QuestionStyle']))
+            
+            # Additional info if available
+            additional_info = []
+            if q.get('keyword'):
+                additional_info.append(f"Keywords: {q.get('keyword')}")
+            if q.get('difficulty'):
+                additional_info.append(f"Difficulty: {q.get('difficulty').title()}")
+            if q.get('domain'):
+                additional_info.append(f"Domain: {q.get('domain').replace('_', ' ').title()}")
+            
+            if additional_info:
+                info_text = " | ".join(additional_info)
+                story.append(Paragraph(f"<i>{info_text}</i>", exporter.styles['Normal']))
+            
+            story.append(Spacer(1, 12))
+        
+        story.append(Spacer(1, 24))
+    
+    # Add footer
+    story.append(Paragraph("<i>Generated by Automated Interview Question Generator</i>", 
+                          exporter.styles['Normal']))
+    
+    # Build PDF
+    doc.build(story)
+    buffer.seek(0)
+    
+    return buffer
+
+
+def create_download_button(file_buffer: BytesIO, filename: str, file_type: str, mime_type: str) -> str:
+    """Create a download button for Streamlit"""
+    if not file_buffer:
+        return None
+    
+    file_bytes = file_buffer.getvalue()
+    
+    return st.download_button(
+        label=f"Download {file_type}",
+        data=file_bytes,
+        file_name=filename,
+        mime=mime_type,
+        help=f"Download the generated questions as a {file_type} file"
+    )
+
+
+def organize_questions_by_type_and_difficulty(questions: List[Dict]) -> Dict[str, Dict[str, List[Dict]]]:
+    """Organize questions by type and difficulty for better display"""
+    organized = {}
+    
+    for q in questions:
+        q_type = q.get('type', 'General')
+        difficulty = q.get('difficulty', 'medium')
+        
+        if q_type not in organized:
+            organized[q_type] = {}
+        
+        if difficulty not in organized[q_type]:
+            organized[q_type][difficulty] = []
+        
+        organized[q_type][difficulty].append(q)
+    
+    return organized
+
+
+def export_question_stats(questions: List[Dict]) -> Dict[str, Any]:
+    """Generate statistics about the questions"""
+    if not questions:
+        return {}
+    
+    stats = {
+        'total_questions': len(questions),
+        'by_type': {},
+        'by_difficulty': {},
+        'by_domain': {},
+        'keywords_used': []
+    }
+    
+    for q in questions:
+        # Count by type
+        q_type = q.get('type', 'General')
+        stats['by_type'][q_type] = stats['by_type'].get(q_type, 0) + 1
+        
+        # Count by difficulty
+        difficulty = q.get('difficulty', 'medium')
+        stats['by_difficulty'][difficulty] = stats['by_difficulty'].get(difficulty, 0) + 1
+        
+        # Count by domain
+        domain = q.get('domain', 'general')
+        stats['by_domain'][domain] = stats['by_domain'].get(domain, 0) + 1
+        
+        # Collect keywords
+        if q.get('keyword'):
+            stats['keywords_used'].append(q.get('keyword'))
+    stats['keywords_used'] = list(set(stats['keywords_used']))
+    
+    return stats
+
+
+def format_questions_for_streamlit(questions: List[Dict]) -> str:
+    """Format questions for display in Streamlit"""
+    if not questions:
+        return "No questions generated."
+    
+    formatted_text = ""
+    current_type = None
+    
+    for q in questions:
+        q_type = q.get('type', 'General')
+        if q_type != current_type:
+            formatted_text += f"\n## {q_type} Questions\n\n"
+            current_type = q_type
+        
+        question_text = q.get('question', '')
+        formatted_text += f"**{q.get('id', '')}.** {question_text}\n\n"
+        
+        # Add metadata if available
+        metadata_parts = []
+        if q.get('difficulty'):
+            metadata_parts.append(f"Difficulty: {q.get('difficulty').title()}")
+        if q.get('keyword'):
+            metadata_parts.append(f"Keyword: {q.get('keyword')}")
+        if q.get('domain'):
+            metadata_parts.append(f"Domain: {q.get('domain').replace('_', ' ').title()}")
+        
+        if metadata_parts:
+            formatted_text += f"*{' | '.join(metadata_parts)}*\n\n"
+        
+        formatted_text += "---\n\n"
+    
+    return formatted_text
+
+
+def validate_export_data(questions: List[Dict]) -> bool:
+    """Validate data before export"""
+    if not questions:
+        return False
+    
+    required_fields = ['question', 'type']
+    
+    for q in questions:
+        if not all(field in q and q[field] for field in required_fields):
+            return False
+        
+        if len(q.get('question', '').strip()) < 10:
+            return False
+    
+    return True
+
+
+def get_file_size(file_buffer: BytesIO) -> str:
+    """Get human-readable file size"""
+    size_bytes = len(file_buffer.getvalue())
+    
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    elif size_bytes < 1024 * 1024:
+        return f"{size_bytes / 1024:.1f} KB"
+    else:
+        return f"{size_bytes / (1024 * 1024):.1f} MB"

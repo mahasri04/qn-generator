@@ -1,0 +1,82 @@
+Software Engineer - Full Stack Developer
+
+Company: TechCorp Solutions
+Location: San Francisco, CA
+Remote: Hybrid
+
+ABOUT THE ROLE
+
+We are seeking a talented Full Stack Developer to join our dynamic engineering team. You will be responsible for developing, testing, and maintaining both frontend and backend applications while collaborating with cross-functional teams to deliver high-quality software solutions.
+
+RESPONSIBILITIES
+
+• Design and develop scalable web applications using modern technologies
+• Write clean, maintainable, and efficient code in JavaScript, Python, and React
+• Collaborate with product managers, designers, and other developers
+• Participate in code reviews and ensure adherence to coding standards
+• Debug and troubleshoot application issues
+• Work with databases (SQL, MongoDB) to optimize query performance
+• Implement CI/CD pipelines and DevOps practices
+• Contribute to technical documentation and knowledge sharing
+• Stay updated with emerging technologies and industry best practices
+
+REQUIREMENTS
+
+• Bachelor's degree in Computer Science or related field (or equivalent experience)
+• 3+ years of professional software development experience
+• Proficiency in JavaScript (ES6+), React.js, Node.js, and Express.js
+• Strong knowledge of Python, Django or Flask frameworks
+• Experience with databases: MySQL, PostgreSQL, MongoDB
+• Familiarity with version control systems (Git)
+• Understanding of RESTful APIs and microservices architecture
+• Experience with cloud platforms (AWS, Azure, or Google Cloud)
+• Knowledge of containerization (Docker, Kubernetes)
+• Familiarity with testing frameworks (Jest, Cypress, pytest)
+• Strong problem-solving and analytical skills
+• Excellent communication and collaboration abilities
+
+PREFERRED QUALIFICATIONS
+
+• Experience with TypeScript
+• Knowledge of GraphQL
+• Familiarity with CI/CD tools (Jenkins, GitHub Actions, GitLab CI)
+• Experience with monitoring and logging tools (ELK stack, Prometheus)
+• Understanding of Agile/Scrum methodologies
+• Previous experience in fintech or e-commerce domains
+• Contributions to open-source projects
+• AWS or Azure certification
+
+TECHNICAL STACK
+
+Frontend: React.js, JavaScript (ES6+), TypeScript, HTML5, CSS3, Redux
+Backend: Node.js, Express.js, Python, Django, Flask
+Databases: MySQL, PostgreSQL, MongoDB, Redis
+Cloud & DevOps: AWS, Docker, Kubernetes, Jenkins, GitHub Actions
+Tools: Git, Jira, Confluence, Postman, VS Code
+
+WHAT WE OFFER
+
+• Competitive salary and equity package
+• Comprehensive health, dental, and vision insurance
+• Flexible work arrangements and remote options
+• Professional development budget
+• Modern office space in the heart of San Francisco
+• Team building events and company retreats
+• Unlimited vacation policy
+• Free snacks and beverages
+• Career advancement opportunities
+
+HOW TO APPLY
+
+Please submit your resume, cover letter, and link to your GitHub profile showcasing your recent projects. Include examples of your work with frontend and backend technologies.
+
+We are an equal opportunity employer committed to diversity and inclusion.
+
+REQUIREMENTS
+BS in Computer Science Engineering or Technical equivalent
+3+ years Full Stack Development experience
+Strong background in JavaScript, Python, SQL, React, Node.js
+Experience with cloud technologies AWS, Azure, Docker
+Agile/Scrum development methodology experience
+Strong communication and collaboration skills
+
