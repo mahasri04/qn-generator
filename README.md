@@ -1,6 +1,6 @@
 # Automated Interview Question Generator
 
-A powerful Streamlit application that uses Natural Language Processing (NLP) to generate custom interview questions from job descriptions or predefined topics.
+A powerful Streamlit application that uses Natural Language Processing (NLP) to generate custom interview questions from job descriptions or predefined topics for this demo.
 
 ## Features
 
